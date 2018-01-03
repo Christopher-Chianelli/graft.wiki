@@ -1,0 +1,54 @@
+`graft` works by intercepting syscalls commands using ptrace. Here is a list of syscall commands, their
+constants, what they do, and how `graft` handles them.
+
+Format `syscall-name [syscall-constant] (syscall-params)`  - description of syscall
+
+{
+
+How `graft` handles syscall
+
+}
+
+= Implemented syscalls
+
+- `read[SYS_read](int fd, char *buf, size_t buf_size)` - Reads at most `buf_size` chars from file with file
+descriptor `fd` into `buf`, returns number of bytes read (0 for end of file)
+
+{
+
+`graft` can safely ignore read calls for regular files (since `open` intercepts does the prevention, not the read call). For directories, we need to intercept it to make inodes point to our inodes. (Note `read` should not be called for directory, but some legacy code might do it anyways).
+
+}
+
+- `write[SYS_write](int fd, const char *buf, size_t buf_size)` - Writes at most `buf_size` chars to file with file descriptor `fd` from `buf`, returns number of bytes written
+
+{
+
+`graft` can safely ignore write calls (since `open` intercepts does the prevention, not the write call)
+
+}
+
+- `open[SYS_open](const char *filename, int flags, int mode)` - Open `filename` (behavior depends on `flags`), creating it with `mode` permissions if it does not exist.
+
+{
+
+#TODO: explain
+
+}
+
+- `openat[SYS_openat](int dfd, const char *filename, int flags, int mode) - `open` but uses `dfd` instead of
+smallest available file descriptor
+
+{
+
+See `open`
+
+}
+ 
+= TODO syscalls
+
+#TODO
+
+= Ignored syscalls
+
+#TODO
